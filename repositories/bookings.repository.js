@@ -19,7 +19,6 @@ class BookingsRepository {
   }
 
   async create(booking) {
-    const parsed = JSON.parse(booking);
     const {
       guest_id,
       room_id,
@@ -27,7 +26,7 @@ class BookingsRepository {
       check_out_date,
       num_guests,
       status,
-    } = parsed;
+    } = booking;
 
     const query = `
       INSERT INTO booking 
@@ -49,9 +48,8 @@ class BookingsRepository {
   }
 
   async update(id, changes) {
-    const parsed = json.parse(changes);
-    const keys = Object.keys(parsed);
-    const values = Object.values(parsed);
+    const keys = Object.keys(changes);
+    const values = Object.values(changes);
     const setClause = keys.map((key, idx) => `${key} = $${idx + 1}`).join(", ");
     const query = `
       UPDATE booking
@@ -65,8 +63,8 @@ class BookingsRepository {
   }
 
   async remove(id) {
-    const query = `DELETE FROM booking WHERE id = ${id}`;
-    const result = await db.query(query);
+    const query = `DELETE FROM booking WHERE booking_id = $1 RETURNING *`;
+    const result = await db.query(query, [id]);
     return result;
   }
 }

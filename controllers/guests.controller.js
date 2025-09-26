@@ -3,7 +3,8 @@ const guestsService = require("../services/guests.service");
 class GuestsController {
   async getAll(req, res, next) {
     try {
-      res.json(guestsService.getAll());
+      const rawRes = await guestsService.getAll();
+      res.json(rawRes);
     } catch (err) {
       next(err);
     }
@@ -12,17 +13,18 @@ class GuestsController {
   async getById(req, res, next) {
     try {
       console.log("In guests controller");
-      console.log(req.params.id);
-      res.json(guestsService.getById(req.params.id));
+      const rawRes = await guestsService.getById(req.params.id);
+      res.json(rawRes);
     } catch (err) {
-      console.log("guest controller catch error");
+      console.log("Guest controller catch error");
       next(err);
     }
   }
 
   async create(req, res, next) {
     try {
-      res.status(201).json(guestsService.create(req.body));
+      const response = await guestsService.create(req.body);
+      res.status(201).json(response);
     } catch (err) {
       next(err);
     }
@@ -30,7 +32,8 @@ class GuestsController {
 
   async update(req, res, next) {
     try {
-      res.json(guestsService.update(req.params.id, req.body));
+      const response = await guestsService.update(req.params.id, req.body);
+      res.json(response);
     } catch (err) {
       next(err);
     }
@@ -38,7 +41,8 @@ class GuestsController {
 
   async delete(req, res, next) {
     try {
-      res.status(204).json(guestsService.delete(req.params.id));
+      await guestsService.delete(req.params.id);
+      res.status(204).end();
     } catch (err) {
       next(err);
     }

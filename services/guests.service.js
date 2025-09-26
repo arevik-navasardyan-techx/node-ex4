@@ -2,32 +2,38 @@ const guestsRepo = require("../repositories/guests.repository");
 const { NotFound, BadRequest } = require("../utils/http-errors");
 
 class GuestsService {
-  getAll() {
-    return guestsRepo.findAll();
+  async getAll() {
+    const data = guestsRepo.findAll();
+    return data;
   }
 
-  getById(id) {
+  async getById(id) {
     console.log(id);
-    const guest = guestsRepo.findById(id);
+    const guest = await guestsRepo.findById(id);
     if (!guest) throw new NotFound("Guest not found");
     return guest;
   }
 
-  create(guest) {
+  async create(guest) {
     if (!guest.first_name || !guest.last_name || !guest.email) {
       throw new BadRequest("Missing required fields");
     }
-    return guestsRepo.create({ ...guest, guest_id: Date.now().toString() });
+    const data = await guestsRepo.create({
+      ...guest,
+      guest_id: Date.now().toString(),
+    });
+
+    return data;
   }
 
-  update(id, data) {
-    const updated = guestsRepo.update(id, data);
+  async update(id, data) {
+    const updated = await guestsRepo.update(id, data);
     if (!updated) throw new NotFound("Guest not found");
     return updated;
   }
 
-  delete(id) {
-    const deleted = guestsRepo.remove(id);
+  async delete(id) {
+    const deleted = await guestsRepo.remove(id);
     if (!deleted) throw new NotFound("Guest not found");
     return deleted;
   }

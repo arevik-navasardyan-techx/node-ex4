@@ -2,32 +2,34 @@ const roomsRepo = require("../repositories/rooms.repository");
 const { BadRequest, NotFound } = require("../utils/http-errors");
 
 class RoomsService {
-  getAll() {
-    return roomsRepo.findAll();
+  async getAll() {
+    const data = await roomsRepo.findAll();
+    return data;
   }
 
-  getById(id) {
-    const room = roomsRepo.findById(id);
+  async getById(id) {
+    const room = await roomsRepo.findById(id);
     if (!room) throw new NotFound("Room not found");
     return room;
   }
 
-  create(room) {
+  async create(room) {
     if (!room.room_number || !room.floor || !room.status) {
       throw new BadRequest("Missing required fields");
     }
     const newRoom = { ...room, room_id: Date.now().toString() };
-    return roomsRepo.create(newRoom);
+    const data = await roomsRepo.create(newRoom);
+    return data;
   }
 
-  update(id, data) {
-    const updated = roomsRepo.update(id, data);
+  async update(id, data) {
+    const updated = await roomsRepo.update(id, data);
     if (!updated) throw new NotFound("Room not found");
     return updated;
   }
 
-  delete(id) {
-    const deleted = roomsRepo.remove(id);
+  async delete(id) {
+    const deleted = await roomsRepo.remove(id);
     if (!deleted) throw new NotFound("Room not found");
     return deleted;
   }

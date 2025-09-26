@@ -4,6 +4,8 @@ const { validateRoom } = require("../middleware/validate");
 
 const router = express.Router();
 
+console.log("In room routes");
+
 router.get("/", controller.getAll);
 router.get("/:id", controller.getById);
 router.post("/", validateRoom, controller.create);

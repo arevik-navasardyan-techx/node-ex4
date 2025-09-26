@@ -3,7 +3,8 @@ const roomsService = require("../services/rooms.service");
 class RoomsController {
   async getAll(req, res, next) {
     try {
-      res.json(roomsService.getAll());
+      const rawRes = await roomsService.getAll();
+      res.json(rawRes);
     } catch (err) {
       next(err);
     }
@@ -11,7 +12,8 @@ class RoomsController {
 
   async getById(req, res, next) {
     try {
-      res.json(roomsService.getById(req.params.id));
+      const rawRes = await roomsService.getById(req.params.id);
+      res.json(rawRes);
     } catch (err) {
       next(err);
     }
@@ -19,7 +21,8 @@ class RoomsController {
 
   async create(req, res, next) {
     try {
-      res.status(201).json(roomsService.create(req.body));
+      const response = await roomsService.create(req.body);
+      res.status(201).json(response);
     } catch (err) {
       next(err);
     }
@@ -27,7 +30,8 @@ class RoomsController {
 
   async update(req, res, next) {
     try {
-      res.json(roomsService.update(req.params.id, req.body));
+      const response = await roomsService.update(req.params.id, req.body);
+      res.json(response);
     } catch (err) {
       next(err);
     }
@@ -35,7 +39,7 @@ class RoomsController {
 
   async delete(req, res, next) {
     try {
-      roomsService.delete(req.params.id);
+      await roomsService.delete(req.params.id);
       res.status(204).end();
     } catch (err) {
       next(err);

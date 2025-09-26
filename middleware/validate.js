@@ -1,4 +1,5 @@
 function validateGuest(req, res, next) {
+  console.log("In verification middleware");
   const { first_name, last_name, email } = req.body;
   if (!first_name || !last_name || !email) {
     return res.status(400).json({ error: "Missing required guest fields" });

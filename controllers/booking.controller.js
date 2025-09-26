@@ -2,11 +2,9 @@ const bookingsService = require("../services/bookings.service");
 
 class BookingsController {
   async getAll(req, res, next) {
-    console.log("In booking controller");
     try {
       const rawRes = await bookingsService.getAll();
-      const result = res.json(rawRes);
-      return result;
+      res.json(rawRes);
     } catch (err) {
       next(err);
     }
@@ -15,8 +13,7 @@ class BookingsController {
   async getById(req, res, next) {
     try {
       const rawRes = await bookingsService.getById(req.params.id);
-      const result = res.json(rawRes);
-      return result;
+      res.json(rawRes);
     } catch (err) {
       next(err);
     }

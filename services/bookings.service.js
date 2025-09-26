@@ -3,18 +3,18 @@ const roomsRepo = require("../repositories/rooms.repository");
 const { BadRequest, NotFound, Conflict } = require("../utils/http-errors");
 
 class BookingsService {
-  getAll() {
-    return bookingsRepo.findAll();
+  async getAll() {
+    data = await bookingsRepo.findAll();
+    return data;
   }
 
-  getById(id) {
-    const booking = bookingsRepo.findById(id);
+  async getById(id) {
+    const booking = await bookingsRepo.findById(id);
     if (!booking) throw new NotFound("Booking not found");
-    // console.log(booking);
     return booking;
   }
 
-  create(booking) {
+  async create(booking) {
     console.log("In booking service");
     if (
       !booking.guest_id ||
@@ -26,7 +26,7 @@ class BookingsService {
       throw new BadRequest("Missing required booking fields");
     }
 
-    const room = roomsRepo.findById(booking.room_id);
+    const room = await roomsRepo.findById(booking.room_id);
     if (!room) throw new NotFound("Room does not exist");
 
     if (room.status !== "available") {
@@ -41,14 +41,14 @@ class BookingsService {
     return bookingsRepo.create(newBooking);
   }
 
-  update(id, data) {
-    const updated = bookingsRepo.update(id, data);
+  async update(id, data) {
+    const updated = await bookingsRepo.update(id, data);
     if (!updated) throw new NotFound("Booking not found");
     return updated;
   }
 
-  delete(id) {
-    const deleted = bookingsRepo.remove(id);
+  async delete(id) {
+    const deleted = await bookingsRepo.remove(id);
     if (!deleted) throw new NotFound("Booking not found");
     return deleted;
   }
