@@ -7,6 +7,20 @@ function validateSignUpFields(req, res, next) {
   next();
 }
 
+function validateLoginFields(req, res, next) {
+  console.log("In user login verification");
+  const { email, password } = req.body;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!email || !password) {
+    return res.status(400).json({ error: "Missing required guest fields" });
+  }
+  if (email !== emailRegex) {
+    return res.status().json({ error: "Wrong email format" });
+  }
+  next();
+}
+
 function validateGuest(req, res, next) {
   console.log("In verification middleware");
   const { first_name, last_name, email } = req.body;
@@ -51,6 +65,7 @@ function validateBooking(req, res, next) {
 
 module.exports = {
   validateSignUpFields,
+  validateLoginFields,
   validateGuest,
   validateRoom,
   validateBooking,

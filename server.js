@@ -5,10 +5,12 @@ const errorHandler = require("./middleware/error");
 const guestsRoutes = require("./routes/guests.routes");
 const roomsRoutes = require("./routes/rooms.routes");
 const bookingsRoutes = require("./routes/bookings.routes");
+const cookieParser = require("cookie-parser");
 
 const app = express();
 app.use(express.json());
 app.use(logger);
+app.use(cookieParser());
 
 app.use("/api/guests", guestsRoutes);
 app.use("/api/rooms", roomsRoutes);
