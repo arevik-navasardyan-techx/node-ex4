@@ -46,3 +46,13 @@ Content-Type: application/json
   "status": "reserved"
 }
 
+### Sign up a new user
+POST http://localhost:3000/signup
+Content-Type: application/json
+
+{
+  "first_name": "Ani",
+  "last_name": "Mkrtchyan",
+  "email": "ani2@example.com",
+  "password": "anipassword2"
+}

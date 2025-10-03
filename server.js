@@ -17,8 +17,8 @@ app.use(cookieParser());
 app.use("/api/guests", guestsRoutes);
 app.use("/api/rooms", roomsRoutes);
 app.use("/api/bookings", bookingsRoutes);
-app.use("/login", auth);
-app.use("/signup", auth);
+app.use("/auth", auth);
+app.use("/auth", auth);
 
 app.use(errorHandler);
 

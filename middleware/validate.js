@@ -2,7 +2,7 @@ function validateSignUpFields(req, res, next) {
   console.log("In user verification");
   const { first_name, last_name, email, password } = req.body;
   if (!first_name || !last_name || !email || !password) {
-    return res.status(400).json({ error: "Missing required guest fields" });
+    return res.status(400).json({ error: "Missing required user fields" });
   }
   next();
 }
@@ -13,7 +13,7 @@ function validateLoginFields(req, res, next) {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!email || !password) {
-    return res.status(400).json({ error: "Missing required guest fields" });
+    return res.status(400).json({ error: "Missing required user fields" });
   }
   if (!emailRegex.test(email)) {
     return res.status(400).json({ error: "Wrong email format" });

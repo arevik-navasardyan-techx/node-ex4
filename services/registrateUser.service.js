@@ -21,7 +21,8 @@ class RegistrateService {
       password: hashedPassword,
     };
 
-    const savedUser = registrateUser.createUser(newUser);
+    const savedUser = await registrateUser.createUser(newUser);
+    console.log(savedUser);
 
     const tokenPayload = {
       id: savedUser.user_id,
