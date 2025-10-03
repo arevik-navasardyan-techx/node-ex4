@@ -10,7 +10,7 @@ const router = express.Router();
 
 console.log("In auth routes");
 
-router.get("/signup", validateSignUpFields, controllerReg.createUser);
-router.get("/login", validateLoginFields, controllerLog.login);
+router.post("/", validateSignUpFields, controllerReg.createUser);
+router.post("/", validateLoginFields, controllerLog.login);
 
 module.exports = router;

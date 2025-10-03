@@ -15,8 +15,8 @@ function validateLoginFields(req, res, next) {
   if (!email || !password) {
     return res.status(400).json({ error: "Missing required guest fields" });
   }
-  if (email !== emailRegex) {
-    return res.status().json({ error: "Wrong email format" });
+  if (!emailRegex.test(email)) {
+    return res.status(400).json({ error: "Wrong email format" });
   }
   next();
 }

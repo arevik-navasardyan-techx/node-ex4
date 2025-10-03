@@ -1,5 +1,6 @@
-const authService = require("../services/auth.service");
+const authService = require("../services/login.service");
 const { verifyToken } = require("../jwt");
+const config = require("../config");
 
 class LoginController {
   async login(req, res, next) {
@@ -12,16 +13,22 @@ class LoginController {
             message: "Already logged in",
             user: checkedToken,
           });
-        } catch (err) {}
+        } catch (err) {
+          res.clearCookie("authToken");
+        }
       }
 
-      const { user, token } = await authService.login(req.body);
+      const result = await authService.login(req.body);
+      const user = result.user;
+      const token = result.token;
+
+      console.log(`In login controller, token: ${token}`);
 
       res.cookie("authToken", token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: config.nodeEnv === "production",
         sameSite: "strict",
-        maxAge: 60 * 60 * 1000,
+        maxAge: config.expDateMs,
       });
 
       res.status(200).json({

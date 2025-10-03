@@ -1,8 +1,9 @@
 const jwt = require("jsonwebtoken");
-const SECRET = process.env.JWT_SECRET_KEY;
-const expDate = process.env.EXP_DATE;
+const config = require("./config");
 
-exports.signToken = (claims) =>
-  jwt.sign(claims, SECRET, { expiresIn: expDate });
+exports.signToken = (payload) =>
+  jwt.sign(payload, config.jwtSecret, {
+    expiresIn: config.expDateMs / 1000 + "s",
+  });
 
-exports.verifyToken = (token) => jwt.verify(token, SECRET);
+exports.verifyToken = (token) => jwt.verify(token, config.jwtSecret);

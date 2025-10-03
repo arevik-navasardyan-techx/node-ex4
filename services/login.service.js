@@ -1,5 +1,5 @@
 const bcrypt = require("bcrypt");
-const registrateUser = require("../repositories/login.repository");
+const loginRepo = require("../repositories/login.repository");
 const { BadRequest, NotFound, Conflict } = require("../utils/http-errors");
 const { signToken } = require("../jwt");
 
@@ -11,19 +11,23 @@ class RegistrateService {
       throw new BadRequest("Missing required user fields");
     }
 
-    const saltRounds = 10;
-    const hashedPassword = await this.hashPassword(user.password, saltRounds);
+    const db_user = await loginRepo.findByEmail(user.email);
 
-    const db_user = await registrateUser.findByEmail(user.email);
-
-    if (db_user) {
-      if (db_user.password === hashedPassword) {
-        return db_user;
-      }
-      throw new BadRequest(`The password is wrong`);
+    if (!db_user) {
+      throw new NotFound("The user is not found");
     }
 
-    throw new NotFound(`The user in not found`);
+    const isPasswordValid = await bcrypt.compare(
+      user.password,
+      db_user.password
+    );
+    if (!isPasswordValid) {
+      throw new BadRequest("The password is wrong");
+    }
+
+    const token = signToken({ id: db_user.id, email: db_user.email });
+
+    return { user: db_user, token };
   }
 
   async hashPassword(password, saltRounds) {

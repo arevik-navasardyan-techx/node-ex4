@@ -26,7 +26,6 @@ class RegistrateService {
     const tokenPayload = {
       id: savedUser.user_id,
       email: savedUser.email,
-      //   role: savedUser.role || "user",
     };
 
     const token = signToken(tokenPayload);
