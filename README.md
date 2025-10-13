@@ -13,8 +13,8 @@ A simple Node.js + Express project demonstrating a layered architecture with:
 **Models** → describe object shapes (DTOs)
 
 ## Project Structure
-
-hotel-management/
+```
+hotel-management/ 
 │── server.js # App entrypoint
 │
 ├── routes/
@@ -50,7 +50,7 @@ hotel-management/
 │
 └── utils/
 └── http-errors.js
-
+```
 ## Setup& Run
 
 1. Clone the repo or unzip the project.
