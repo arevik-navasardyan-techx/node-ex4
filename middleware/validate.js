@@ -1,6 +1,10 @@
 function validateSignUpFields(req, res, next) {
   console.log("In user verification");
+  console.log(req.body);
   const { first_name, last_name, email, password } = req.body;
+  console.log(
+    `first_name=${first_name}, last_name=${last_name}, email=${email}, password=${email}`
+  );
   if (!first_name || !last_name || !email || !password) {
     return res.status(400).json({ error: "Missing required user fields" });
   }

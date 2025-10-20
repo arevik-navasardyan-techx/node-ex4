@@ -1,38 +1,50 @@
 const bcrypt = require("bcrypt");
 const loginRepo = require("../repositories/login.repository");
-const { BadRequest, NotFound, Conflict } = require("../utils/http-errors");
-const { signToken } = require("../jwt");
+const { BadRequest, NotFound } = require("../utils/http-errors");
+const { signAccessToken, signRefreshToken } = require("../jwt");
 
-class RegistrateService {
-  async login(user) {
-    console.log("In login user service");
+class LoginService {
+  async login(credentials) {
+    const { email, password } = credentials;
 
-    if (!user.email || !user.password) {
-      throw new BadRequest("Missing required user fields");
+    if (!email || !password) {
+      throw new BadRequest("Missing required email or password fields.");
     }
 
-    const db_user = await loginRepo.findByEmail(user.email);
+    const db_user = await loginRepo.findByEmail(email);
 
     if (!db_user) {
-      throw new NotFound("The user is not found");
+      throw new NotFound("The user is not found.");
     }
 
     const isPasswordValid = await bcrypt.compare(
-      user.password,
-      db_user.password
+      password, // not hashed
+      db_user.password // hashed from db
     );
+
     if (!isPasswordValid) {
-      throw new BadRequest("The password is wrong");
+      throw new BadRequest("The password is wrong.");
     }
 
-    const token = signToken({ id: db_user.id, email: db_user.email });
+    const payload = { id: db_user.id, email: db_user.email };
 
-    return { user: db_user, token };
-  }
+    const accessToken = signAccessToken(payload);
+    const refreshToken = signRefreshToken(payload);
 
-  async hashPassword(password, saltRounds) {
-    return await bcrypt.hash(password, saltRounds);
+    // NOTE: The RT is passed back so the controller can set it in the HTTP-only cookie.
+    const userWithoutPassword = {
+      id: db_user.id,
+      email: db_user.email,
+      firstName: db_user.first_name,
+      lastName: db_user.last_name,
+    };
+
+    return {
+      user: userWithoutPassword,
+      accessToken,
+      refreshToken,
+    };
   }
 }
 
-module.exports = new RegistrateService();
+module.exports = new LoginService();

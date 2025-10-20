@@ -2,8 +2,8 @@ const { json } = require("express");
 const db = require("../connection");
 
 class RegistrateUserRepository {
-  async createUser(user) {
-    const { first_name, last_name, email, password } = user;
+  async create(user) {
+    const { first_name, last_name, email, hashedPassword } = user;
 
     const query = `INSERT INTO users 
         (first_name, last_name, email, password)
@@ -14,7 +14,7 @@ class RegistrateUserRepository {
       first_name,
       last_name,
       email,
-      password,
+      hashedPassword,
     ]);
 
     return result.rows[0];

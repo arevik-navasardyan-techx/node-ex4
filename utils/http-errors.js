@@ -1,33 +1,40 @@
-class CustomError extends Error {
-  constructor(name, message, statusCode) {
+class HttpError extends Error {
+  constructor(message, status) {
     super(message);
-    this.name = name;
-    this.statusCode = statusCode;
+    this.status = status;
+    this.name = this.constructor.name;
     Error.captureStackTrace(this, this.constructor);
   }
 }
 
-class BadRequestError extends CustomError {
+class BadRequest extends HttpError {
   constructor(message = "Bad Request") {
-    super("BadRequestError", message, 400);
+    super(message, 400);
   }
 }
 
-class NotFoundError extends CustomError {
+class Unauthorized extends HttpError {
+  constructor(message = "Unauthorized") {
+    super(message, 401);
+  }
+}
+
+class NotFound extends HttpError {
   constructor(message = "Not Found") {
-    super("NotFoundError", message, 404);
+    super(message, 404);
   }
 }
 
-class ConflictError extends CustomError {
+class Conflict extends HttpError {
   constructor(message = "Conflict") {
-    super("ConflictError", message, 409);
+    super(message, 409);
   }
 }
 
 module.exports = {
-  CustomError,
-  BadRequestError,
-  NotFoundError,
-  ConflictError,
+  BadRequest,
+  Unauthorized,
+  NotFound,
+  Conflict,
+  HttpError,
 };
