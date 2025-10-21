@@ -47,12 +47,21 @@ Content-Type: application/json
 }
 
 ### Sign up a new user
-POST http://localhost:3000/signup
+POST http://localhost:3000/auth/signup
 Content-Type: application/json
 
 {
-  "first_name": "Ani",
+  "first_name": "Ani3",
   "last_name": "Mkrtchyan",
+  "email": "ani3@example.com",
+  "password": "anipassword3"
+}
+
+### Login Ani
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
   "email": "ani2@example.com",
   "password": "anipassword2"
 }

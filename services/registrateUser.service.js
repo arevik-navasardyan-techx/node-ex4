@@ -1,42 +1,50 @@
 const bcrypt = require("bcrypt");
-const registrateUser = require("../repositories/registrate.repository");
-const { BadRequest, NotFound, Conflict } = require("../utils/http-errors");
-const { signToken } = require("../jwt");
+const registrateRepo = require("../repositories/registrate.repository");
+const loginRepo = require("../repositories/login.repository");
+const { BadRequest, Conflict } = require("../utils/http-errors");
+const { signAccessToken, signRefreshToken } = require("../jwt");
 
-class RegistrateService {
-  async createUser(user) {
-    console.log("In registrateUser service");
+class RegistrateUserService {
+  async signup(userData) {
+    console.log("IN registrate service");
+    const { first_name, last_name, email, password } = userData;
 
-    if (!user.first_name || !user.last_name || !user.email || !user.password) {
-      throw new BadRequest("Missing required user fields");
+    if (!first_name || !last_name || !email || !password) {
+      throw new BadRequest("Missing required user fields.");
     }
 
-    const saltRounds = 10;
-    const hashedPassword = await this.hashPassword(user.password, saltRounds);
+    const existingUser = await loginRepo.findByEmail(email);
+    if (existingUser) {
+      throw new Conflict("A user with this email already exists.");
+    }
+    console.log("sdfghjklkjhgfdfghjk");
 
-    const newUser = {
-      first_name: user.first_name,
-      last_name: user.last_name,
-      email: user.email,
-      password: hashedPassword,
+    const hashedPassword = await this.hashPassword(password);
+    console.log("5555555555555555");
+    const db_user = await registrateRepo.create({
+      first_name,
+      last_name,
+      email,
+      hashedPassword,
+    });
+    console.log(hashedPassword);
+
+    const payload = { id: db_user.id, email: db_user.email };
+
+    const accessToken = signAccessToken(payload);
+    const refreshToken = signRefreshToken(payload);
+
+    return {
+      user: db_user,
+      accessToken,
+      refreshToken,
     };
-
-    const savedUser = await registrateUser.createUser(newUser);
-    console.log(savedUser);
-
-    const tokenPayload = {
-      id: savedUser.user_id,
-      email: savedUser.email,
-    };
-
-    const token = signToken(tokenPayload);
-
-    return { user: savedUser, token };
   }
-
-  async hashPassword(password, saltRounds) {
-    return await bcrypt.hash(password, saltRounds);
+  async hashPassword(password) {
+    const saltRounds = 10;
+    const newpassword = await bcrypt.hash(password, saltRounds);
+    return newpassword;
   }
 }
 
-module.exports = new RegistrateService();
+module.exports = new RegistrateUserService();

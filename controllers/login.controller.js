@@ -1,40 +1,61 @@
-const authService = require("../services/login.service");
-const { verifyToken } = require("../jwt");
+const loginService = require("../services/login.service");
+const { verifyRefreshToken, signAccessToken } = require("../jwt");
+const { Unauthorized } = require("../utils/http-errors");
 const config = require("../config");
 
 class LoginController {
   async login(req, res, next) {
     try {
-      const existingToken = req.cookies.authToken;
-      if (existingToken) {
-        try {
-          const checkedToken = verifyToken(existingToken);
-          return res.status(200).json({
-            message: "Already logged in",
-            user: checkedToken,
-          });
-        } catch (err) {
-          res.clearCookie("authToken");
-        }
-      }
+      const { user, accessToken, refreshToken } = await loginService.login(
+        req.body
+      );
 
-      const result = await authService.login(req.body);
-      const user = result.user;
-      const token = result.token;
-
-      console.log(`In login controller, token: ${token}`);
-
-      res.cookie("authToken", token, {
+      res.cookie("authToken", refreshToken, {
         httpOnly: true,
         secure: config.nodeEnv === "production",
         sameSite: "strict",
-        maxAge: config.expDateMs,
+        maxAge: config.refreshTokenExpMs,
       });
 
       res.status(200).json({
         message: "Login successful",
         user,
+        accessToken,
       });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async refreshToken(req, res, next) {
+    try {
+      const refreshToken = req.cookies.authToken;
+
+      if (!refreshToken) {
+        throw new Unauthorized("No refresh token found.");
+      }
+
+      const decoded = verifyRefreshToken(refreshToken);
+
+      const newAccessToken = signAccessToken({
+        id: decoded.id,
+        email: decoded.email,
+      });
+
+      res.status(200).json({
+        message: "Token refreshed successfully",
+        accessToken: newAccessToken,
+      });
+    } catch (err) {
+      res.clearCookie("authToken");
+      next(err);
+    }
+  }
+
+  async logout(req, res, next) {
+    try {
+      res.clearCookie("authToken");
+      res.status(200).json({ message: "Logout successful" });
     } catch (err) {
       next(err);
     }
