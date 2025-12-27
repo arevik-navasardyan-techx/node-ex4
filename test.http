@@ -28,7 +28,31 @@ POST http://localhost:3000/api/rooms
 Content-Type: application/json
 
 {
-  "room_number": 601,
+  "room_number": 602,
   "floor": 6,
   "status": "occupied"
+}
+
+### Create new booking
+POST http://localhost:3000/api/bookings
+Content-Type: application/json
+
+{
+  "guest_id": 32,
+  "room_id":4,
+  "check_in_date":"2025-11-20",
+  "check_out_date":"2025-11-30",
+  "num_guests":2,
+  "status": "reserved"
+}
+
+### Sign up a new user
+POST http://localhost:3000/signup
+Content-Type: application/json
+
+{
+  "first_name": "Ani",
+  "last_name": "Mkrtchyan",
+  "email": "ani2@example.com",
+  "password": "anipassword2"
 }

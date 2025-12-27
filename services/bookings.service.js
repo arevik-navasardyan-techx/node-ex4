@@ -4,7 +4,7 @@ const { BadRequest, NotFound, Conflict } = require("../utils/http-errors");
 
 class BookingsService {
   async getAll() {
-    data = await bookingsRepo.findAll();
+    const data = await bookingsRepo.findAll();
     return data;
   }
 
@@ -30,7 +30,7 @@ class BookingsService {
     if (!room) throw new NotFound("Room does not exist");
 
     if (room.status !== "available") {
-      throw new Conflict("Room is not available");
+      throw new Error("Room is not available");
     }
 
     const newBooking = {
