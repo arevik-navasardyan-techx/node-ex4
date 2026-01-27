@@ -19,6 +19,7 @@ class BookingsRepository {
   }
 
   async create(booking) {
+    // guest_id, room_id, check_in_date, check_out_date, num_guests, status
     const {
       guest_id,
       room_id,
